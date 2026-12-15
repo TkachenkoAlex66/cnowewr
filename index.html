@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CNOWEWRЕD — RED Edition</title>
+  <link rel="icon" href="/static/assets/icon.webp">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <img src="/static/assets/icon.webp" alt="CNOWEWRЕD">
+      <div><strong>CNOWEWRЕD</strong><span>RED EDITION <i></i></span></div>
+    </div>
+    <div class="project-name"><span class="dot"></span><input id="projectName" value="Мой первый мир" aria-label="Название проекта"><small>.cnow2</small></div>
+    <div class="top-actions">
+      <button class="ghost" id="newBtn">Новый</button>
+      <button class="ghost" id="openBtn">Открыть</button>
+      <button class="primary" id="saveBtn">↓ Сохранить .cnow2</button>
+      <input type="file" id="fileInput" accept=".cnow2,.json" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="left-panel panel">
+      <div class="panel-heading"><span>ИНСТРУМЕНТЫ</span><kbd>1—4</kbd></div>
+      <div class="tool-grid">
+        <button class="tool active" data-tool="place"><b>＋</b><span>Блок</span></button>
+        <button class="tool" data-tool="select"><b>⌖</b><span>Выбор</span></button>
+        <button class="tool" data-tool="delete"><b>⌫</b><span>Удалить</span></button>
+        <button class="tool" data-tool="paint"><b>◈</b><span>Материал</span></button>
+      </div>
+      <div class="section-title">БИБЛИОТЕКА БЛОКОВ</div>
+      <div class="block-list" id="blockList">
+        <button class="block-card chosen" data-kind="grass"><span class="cube grass"></span><span>Трава</span><small>01</small></button>
+        <button class="block-card" data-kind="dirt"><span class="cube dirt"></span><span>Земля</span><small>02</small></button>
+        <button class="block-card" data-kind="stone"><span class="cube stone"></span><span>Камень</span><small>03</small></button>
+        <button class="block-card" data-kind="sand"><span class="cube sand"></span><span>Песок</span><small>04</small></button>
+        <button class="block-card" data-kind="wood"><span class="cube wood"></span><span>Дерево</span><small>05</small></button>
+        <button class="block-card" data-kind="water"><span class="cube water"></span><span>Вода</span><small>06</small></button>
+        <button class="block-card" data-kind="neon"><span class="cube neon"></span><span>Неон</span><small>07</small></button>
+      </div>
+      <div class="section-title texture-heading">ТЕКСТУРЫ ИЗ ИНТЕРНЕТА</div>
+      <div class="texture-presets">
+        <button class="texture-preset" data-url="https://threejs.org/examples/textures/brick_diffuse.jpg"><span class="texture-thumb brick"></span>Кирпич</button>
+        <button class="texture-preset" data-url="https://threejs.org/examples/textures/uv_grid_opengl.jpg"><span class="texture-thumb gridtex"></span>UV-сетка</button>
+        <button class="texture-preset" data-url="https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg"><span class="texture-thumb earth"></span>Земля</button>
+      </div>
+      <div class="sidebar-note"><span class="pulse"></span> Библиотека готова к работе</div>
+    </aside>
+
+    <section class="center">
+      <div class="scene-toolbar panel">
+        <div class="scene-tabs"><button class="tab active">СЦЕНА</button><button class="tab" id="codeTab">ДАННЫЕ</button></div>
+        <div class="scene-tools">
+          <button id="gridBtn" class="mini active" title="Сетка">▦</button>
+          <button id="resetCamera" class="mini" title="Сброс камеры">⟳</button>
+          <span class="separator"></span>
+          <span class="status"><i></i> РЕДАКТОР ГОТОВ</span>
+        </div>
+      </div>
+      <div class="viewport-wrap">
+        <div id="viewport"></div>
+        <div class="viewport-overlay top-left"><span class="live-dot"></span> VIEWPORT <b>3D</b></div>
+        <div class="viewport-overlay bottom-left">ЛКМ — поставить / выбрать &nbsp;·&nbsp; ПКМ — удалить &nbsp;·&nbsp; Колесо — масштаб</div>
+        <div class="axis-widget"><span class="axis-y">Y</span><span class="axis-x">X</span><span class="axis-z">Z</span></div>
+        <div id="playOverlay" class="play-overlay hidden">
+          <div class="play-card"><div class="play-icon">▶</div><h2>ТЕСТИРОВАНИЕ ИГРЫ</h2><p>WASD — движение · SPACE — прыжок · ESC — выход</p><button id="exitPlay" class="primary">Вернуться в редактор</button></div>
+        </div>
+      </div>
+      <div class="bottom-bar panel">
+        <div class="bottom-stat"><span class="muted">ОБЪЕКТОВ</span><b id="objectCount">0</b></div>
+        <div class="bottom-stat"><span class="muted">ПРИВЯЗКА</span><b>1 × 1</b></div>
+        <div class="bottom-stat"><span class="muted">КАМЕРА</span><b>Перспектива</b></div>
+        <div class="spacer"></div>
+        <button id="clearBtn" class="text-btn">Очистить сцену</button>
+        <button id="playBtn" class="play-btn">▶ ТЕСТ ИГРЫ</button>
+      </div>
+    </section>
+
+    <aside class="right-panel panel">
+      <div class="panel-heading"><span>СВОЙСТВА</span><span class="tiny-label">INSPECTOR</span></div>
+      <div class="selection-card"><div class="selection-icon">◈</div><div><b id="selectedTitle">Блок не выбран</b><small id="selectedSubtitle">Выберите объект на сцене</small></div></div>
+      <div class="section-title">ТРАНСФОРМАЦИЯ</div>
+      <div class="property-group">
+        <label>ПОЗИЦИЯ</label>
+        <div class="xyz-row"><span>X</span><input id="posX" type="number" step="1" value="0"><span>Y</span><input id="posY" type="number" step="1" value="0"><span>Z</span><input id="posZ" type="number" step="1" value="0"></div>
+        <label>МАСШТАБ</label>
+        <div class="xyz-row"><span>X</span><input id="scaleX" type="number" step=".5" min=".1" value="1"><span>Y</span><input id="scaleY" type="number" step=".5" min=".1" value="1"><span>Z</span><input id="scaleZ" type="number" step=".5" min=".1" value="1"></div>
+      </div>
+      <div class="section-title">ВНЕШНИЙ ВИД</div>
+      <div class="property-group">
+        <label>ЦВЕТ БЛОКА</label><div class="color-row"><input type="color" id="blockColor" value="#42d875"><span id="colorValue">#42D875</span></div>
+        <label>ТЕКСТУРА ПО URL</label><div class="url-row"><input id="textureUrl" placeholder="https://site.com/texture.jpg"><button id="applyTexture" title="Применить">↵</button></div>
+        <p class="hint">Поддерживаются общедоступные изображения. Сервер текстуры должен разрешать загрузку с других сайтов (CORS).</p>
+      </div>
+      <div class="section-title">СЦЕНА</div>
+      <div class="property-group">
+        <div class="setting-row"><span>Плоскость земли</span><input type="checkbox" id="groundToggle" checked></div>
+        <div class="setting-row"><span>Сетка</span><input type="checkbox" id="gridToggle" checked></div>
+        <div class="setting-row"><span>Тени</span><input type="checkbox" id="shadowToggle" checked></div>
+      </div>
+      <div class="inspector-footer"><span class="pulse"></span> CNOW ENGINE <b>0.9 RED</b></div>
+    </aside>
+  </main>
+</div>
+<script src="/static/editor.js"></script>
+</body>
+</html>
